@@ -33,20 +33,32 @@ html[lang=ar] h2{line-height:1.4;font-size:clamp(2.2rem,5.2vw,4.4rem)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--gold);color:#1a1204;transition:scale .35s var(--out),background-color .25s}
 .btn:hover{background:var(--pale)}.btn:active,.seg a:active{scale:.96}
 .btn.soft{background:#ffffff1f;color:#fff}.btn.soft:hover{background:#ffffff33}
-/* opening */
-.open{height:270svh;position:relative}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(80% 60% at 50% 40%,#2a1d08,#000 72%)}
-.street{position:absolute;inset:0;clip-path:inset(34% 34% 34% 34% round 48px);opacity:0}
-.street img{position:absolute;inset:0;object-position:50% 60%}
-.street::after{content:"";position:absolute;inset:0;background:linear-gradient(#0008,#0000 35%,#000d)}
+/* Big Arabic words in gold ink. They write themselves from right to left when they arrive. */
+@property --w{syntax:"<number>";inherits:false;initial-value:1}
+.word{font:400 1em/1.16 Rakkas,serif!important;width:max-content;max-width:none;margin:-.22em -.16em -.3em;padding:.22em .16em .3em;color:var(--pale);background:url(../img/ink.webp) center/cover;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-mask:linear-gradient(to left,#000 calc(var(--w)*135% - 35%),#0000 calc(var(--w)*135%));mask:linear-gradient(to left,#000 calc(var(--w)*135% - 35%),#0000 calc(var(--w)*135%));transition:--w 1.3s .15s cubic-bezier(.45,.1,.3,1)}
+.live .beat:not(.on) .word,.live .r:not(.seen) .word{--w:0;transition:--w 0s .3s}
+/* Scenes. With "live" on <html>, a scene stays on the screen while you scroll through its steps.
+   Without it (no JavaScript, or the visitor asked for less motion) all pictures and texts simply follow each other. */
+.stage{position:relative;overflow:hidden}
+/* Phones hide their address bar while you scroll. A scene is as tall as the largest screen, and --bar keeps texts and buttons out of the part that may be covered. */
+:root{--bar:0px}@supports(height:100lvh){:root{--bar:calc(100lvh - 100svh)}}
+.live .stage{position:sticky;top:0;height:100vh;height:100lvh}
+.live .open{height:380vh;height:380svh}.live .lane{height:330vh;height:330svh}.live .pour{height:560vh;height:560svh}
+.live .beats{display:grid}
+.live .beat{grid-area:1/1;opacity:0;transform:translateY(26px);transition:opacity .28s,transform .28s}
+.live .beat.on{opacity:1;transform:none;transition:opacity .5s .14s,transform .8s .14s var(--out)}
+.beats{pointer-events:none}.live .beat.on *,html:not(.live) .beat *{pointer-events:auto}
+/* opening: the logo, then the ring it leaves behind and what the name means */
+.open .stage{background:radial-gradient(80% 60% at 50% 40%,#2a1d08,#000 72%)}
+.front{position:relative;height:100vh;height:100svh}.live .front{position:absolute;inset:0 0 var(--bar);height:auto;z-index:1}
 .scene{position:absolute;inset:0;cursor:grab;touch-action:pan-y}.scene.held{cursor:grabbing}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
 .ready canvas{opacity:1}
 /* The drawn logo waits a moment for the 3D one. If that is slow, it comes in by itself, and the 3D logo later fades in on top of it. */
 .flat{position:absolute;inset:14% 12% 34%;width:76%;height:52%;transition:opacity .4s .3s}.ready .flat{opacity:0}.soon .flat{visibility:hidden}
-.js .flat path{animation:logo .9s 1s var(--out) backwards}.slow .flat path{animation-delay:.52s}
+.js .flat path{animation:logo .9s 1.7s var(--out) backwards}.slow .flat path{animation-delay:.52s}
 @keyframes logo{from{opacity:0;transform:translateY(-26px)}}
-.lead{position:absolute;inset:auto 0 0;padding:0 var(--pad) clamp(18px,3.4vh,38px);text-align:center;display:grid;justify-items:center;gap:15px;pointer-events:none}
+.lead{position:absolute;z-index:1;inset:auto 0 0;padding:0 var(--pad) clamp(18px,3.4vh,38px);text-align:center;display:grid;justify-items:center;gap:15px;pointer-events:none}
 .lead a{pointer-events:auto}
 .lead>*{animation:rise .8s .02s var(--out) both}.lead>:nth-child(2){animation-delay:.08s}.lead>:nth-child(3){animation-delay:.14s}.lead>:nth-child(4){animation-delay:.2s}
 .state,.go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px}.go{gap:10px}
@@ -58,38 +70,70 @@ html[lang=ar] h2{line-height:1.4;font-size:clamp(2.2rem,5.2vw,4.4rem)}
 h1{font-size:clamp(2rem,4.4vw,3.9rem);line-height:1.08;max-width:11.3em}
 html[lang=ar] h1{line-height:1.45;font-size:clamp(1.8rem,3.8vw,3.3rem)}
 .lead p{color:#C9C9CF}
-.inside{position:absolute;inset:auto 0 0;padding:0 var(--pad) clamp(56px,12vh,120px);opacity:0;text-align:center}
-.inside p{font-size:clamp(2.2rem,5.6vw,5rem);font-weight:700;letter-spacing:-.03em;line-height:1.06;max-width:17ch;margin:auto;text-wrap:balance}
-html[lang=ar] .inside p{letter-spacing:0;line-height:1.45}
+/* the ring, here and at the end of the page */
+.mean,.yours{display:grid;justify-items:center;align-content:center;text-align:center;gap:clamp(12px,2.8svh,30px)}
+.mean{padding:52px max(var(--pad),50vw - 660px) 92px}.live .mean{position:absolute;inset:0 0 var(--bar)}
+.seal{position:relative;text-align:center;width:min(80vw,40svh,420px);aspect-ratio:1;display:grid;place-items:center;container-type:inline-size}
+.live .mean .seal{will-change:transform}
+.seal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.seal h2,.empty{position:relative;transition:opacity .5s}
+.seal h2{font-size:3.2rem;font-size:17cqw;line-height:1.1}.seal small{display:block;font-size:.4em;font-weight:500;letter-spacing:0;color:#C9C9CF;margin-bottom:.1em}html[lang=ar] .seal h2{line-height:1.45;font-size:3.2rem;font-size:17cqw}
+.empty{color:#8D8778;font-size:1.5rem;font-size:7.4cqw;font-weight:600}.mine .empty,.mine .seal h2{opacity:0}
+.def{font-size:clamp(1.2rem,2.7svh,1.9rem);line-height:1.35;font-weight:600;text-wrap:balance}html[lang=ar] .def{line-height:1.6}
+.signs{display:grid;gap:.2em;margin-top:.7em;font-size:clamp(1.1rem,2.5svh,1.7rem);line-height:1.3;font-weight:600;letter-spacing:-.012em;color:var(--gold)}html[lang=ar] .signs{letter-spacing:0;line-height:1.55}
+.signs span{text-wrap:balance}.live .signs span{color:#66625A;transition:color .5s}.live .signs .lit{color:var(--gold)}
+.more{display:grid;gap:clamp(16px,2.8svh,34px);justify-items:center}.more h2,.more h3{font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.08;margin-bottom:.3em}html[lang=ar] .more :is(h2,h3){line-height:1.4;margin-bottom:.1em}
+.more .now p,.yours .was p{font-size:clamp(1.0625rem,1.5vw,1.3rem);color:#C9C9CF;max-width:22em;text-wrap:balance}
+.live .mean :is(.seal h2,.more){opacity:0;transition:opacity .3s}.live .mean .more{transform:translateY(24px);pointer-events:none;transition:opacity .3s,transform .3s}
+.live .mean.on .seal h2{opacity:1;transition:opacity .6s}.live .mean.on .more{opacity:1;transform:none;pointer-events:auto;transition:opacity .6s .1s,transform .9s .1s var(--out)}
+.live .mean.mine .seal h2{opacity:0}
+/* the souq: a photo opens like a window, then the story of the name, then the door */
+.street{position:absolute;inset:0;overflow:hidden}
+.street img{position:absolute;inset:0;object-position:50% 60%}
+.street::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0005 26%,#000b 58%,#000e);opacity:var(--dim,1)}
+.lane .beats{position:absolute;inset:auto 0 var(--bar);padding:0 var(--pad) 104px}
+.lane .beat{align-self:end}.lane .beat p:not(.word){color:#ECECEF;font-size:clamp(1.0625rem,1.45vw,1.3rem);max-width:34em;margin-top:.6em}
+.lane .word{font-size:min(39vw,27svh)!important}.lane h2{font-size:clamp(2.1rem,5.4vw,4.8rem)}
 /* cards */
 .wrap{padding:clamp(70px,9vw,130px) var(--pad);max-width:1440px;margin:auto}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.4vw,20px)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(12px,1.4vw,20px)}
 .card{position:relative;overflow:hidden;border-radius:var(--r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.c1{grid-column:span 4;min-height:min(78vh,720px)}.c2{grid-column:span 2}
+.c1{grid-column:span 7;min-height:min(78vh,720px)}.c2{grid-column:span 5;padding:clamp(20px,2.4vw,36px)}
 .card .fill{position:absolute;inset:0;overflow:hidden}.card .fill img{height:114%}
-.c1 .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#000c)}
+.c1 .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(#000b,#0007 38%,#0001 54%,#000d 88%)}
 .c1 .text{position:absolute;inset:auto 0 0;padding:clamp(24px,3.6vw,52px)}
-.c1 .text p{font-size:1.15rem;margin-top:10px;max-width:30em;color:#ECECEF}
-.big{position:absolute;inset:3% 0 auto;font:400 clamp(6rem,17vw,16rem)/1.1 Rakkas,serif!important;text-align:center;white-space:nowrap;color:var(--pale)}
-.c2 .stack{display:grid;grid-template-rows:1.25fr 1fr;gap:clamp(12px,1.4vw,20px);height:100%}
-.tile{padding:clamp(22px,2.4vw,34px);display:flex;flex-direction:column;justify-content:end;gap:6px}
-.tile b{font-size:clamp(1.5rem,2.3vw,2.15rem);line-height:1.12;letter-spacing:-.02em;color:var(--gold)}html[lang=ar] .tile b{letter-spacing:0;line-height:1.5}
-.tile span{color:var(--mute)}
-/* pour */
-.pour{height:250svh}
-.brew,.brew canvas{position:absolute;inset:0;width:100%;height:100%}.brew canvas{opacity:0;transition:opacity .6s}.brew.ready canvas{opacity:1}.brew.ready~svg{visibility:hidden}.say{position:relative}
-.pour .stage{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;padding:110px var(--pad) 30px;background:radial-gradient(46% 60% at 68% 52%,#3a2708,#000 78%)}
-.pour svg{width:100%;height:100%;max-height:76svh;overflow:visible}
-.pour p{font-size:1.25rem;max-width:24em;margin-top:16px;color:#C9C9CF}
+.c1 .text p{font-size:clamp(1.0625rem,1.4vw,1.25rem);margin-top:10px;max-width:30em;color:#ECECEF}
+.c1 .word{filter:drop-shadow(0 2px 14px #000b);position:absolute;top:6%;left:50%;translate:-50%;margin:0;font-size:clamp(6rem,16vw,15rem)!important}
+.tag{position:absolute;z-index:1;inset-inline-end:16px;top:16px;border-radius:99px;padding:4px 14px;font-size:.8125rem}
+.plate{width:min(100%,46svh);aspect-ratio:1;margin:0 auto 18px}
+.c2 h3{font-size:clamp(1.6rem,2.4vw,2.2rem);margin-bottom:.5em}
+.c2 li{padding:11px 0;box-shadow:inset 0 1px #e3bc6a33;transition:opacity .7s}.c2 li b{display:block;color:var(--gold);font-size:1.15rem;line-height:1.35}html[lang=ar] .c2 li b{line-height:1.7}.c2 li span{display:block;color:#C9C9CF}
+/* The list lights up together with the painting of the plate */
+.live .c2:not(.cook) li{opacity:.18}.live .cook li:nth-child(2){transition-delay:1.5s}.live .cook li:nth-child(3){transition-delay:1.75s}.live .cook li:nth-child(4){transition-delay:2.1s}
+/* coffee */
+.pour .stage{padding:52px var(--pad) 96px;background:radial-gradient(80% 42% at 50% 66%,#3a2708,#000 82%)}
+.brew,.brew canvas{position:absolute;inset:0;width:100%;height:100%}.live .brew{padding-bottom:var(--bar)}.brew{touch-action:pan-y}.brew canvas{opacity:0;transition:opacity .6s}.brew.ready canvas{opacity:1}.brew.ready~.drawn{visibility:hidden}
+.live .pour[data-step="3"] .brew{cursor:grab}.live .pour .brew.held{cursor:grabbing}
+.pour .beats{position:relative}
+.pour .beat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;column-gap:14px}
+.pour .word{grid-area:1/2;font-size:min(23vw,15svh)!important}.pour h2{grid-area:1/1;font-size:clamp(1.9rem,8.8vw,2.9rem)}.pour .beat>p:not(.word),.try{grid-column:1/-1}
+.pour .beat>p:not(.word){font-size:clamp(1.0625rem,1.45vw,1.3rem);color:#D3D3D8;max-width:30em;margin-top:.45em}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}.try p{color:var(--gold);font-weight:600;flex:1 1 12em;min-height:1.5em}
+.drawn{position:absolute;inset:auto 0 calc(90px + var(--bar));width:100%;height:52svh;overflow:visible;pointer-events:none}
 .steam path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.5;stroke-dasharray:60 260;animation:steam 3.4s linear infinite}
 .steam path:nth-child(2){animation-delay:-1.2s}.steam path:nth-child(3){animation-delay:-2.3s}
 @keyframes steam{from{stroke-dashoffset:60}to{stroke-dashoffset:-260}}
+.pour #pot{transition:opacity .4s}.live .pour[data-step="3"] #pot{opacity:0}
+#cup{transform-box:fill-box;transform-origin:50% 90%}#cup.rock{animation:rock 1.5s ease-out}@keyframes rock{15%,55%{rotate:-15deg}35%,75%{rotate:13deg}}
+/* eight words */
+.head{display:grid;gap:14px clamp(24px,6vw,100px);margin-bottom:clamp(24px,3vw,44px)}.head p{font-size:clamp(1.0625rem,1.45vw,1.3rem);color:#C9C9CF;max-width:30em;text-wrap:pretty}.head .btn{justify-self:start}
+.eight ul{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px)}
+.eight li{display:grid;justify-items:center;align-content:end;text-align:center;padding:clamp(18px,2.2vw,34px) 10px clamp(18px,2vw,30px);background:radial-gradient(90% 80% at 50% 30%,#2b1f0b,var(--card) 80%)}
+.eight .word{font-size:clamp(4.2rem,9.4vw,8.6rem)!important;margin-bottom:-.12em}.eight b{font-size:clamp(1.25rem,1.9vw,1.7rem);line-height:1.25;letter-spacing:-.015em}.eight span{color:#C9C9CF;line-height:1.35}
 /* menu teaser on the home page */
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-bottom:clamp(24px,3vw,44px)}
 .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,20px)}
 .door{min-height:clamp(300px,38vw,560px);display:flex;flex-direction:column;justify-content:end;padding:clamp(20px,2.4vw,36px);text-decoration:none}
-.door .fill{transition:scale 1s var(--out)}.door:hover .fill{scale:1.06}.door:active{scale:.985}
-.door .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,#000d)}
+.door .fill{transition:scale 1s var(--out)}.door:hover .fill{scale:1.06}.door:active{scale:.985}.btn,.door{-webkit-tap-highlight-color:#0000}
+.door .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000d,#000a 92px,#0005 128px,#0000 190px)}
 .door b{position:relative;font-size:clamp(1.6rem,2.7vw,2.6rem);letter-spacing:-.025em;line-height:1.2}html[lang=ar] .door b{letter-spacing:0;line-height:1.6}
 .door>span:last-child{position:relative;color:var(--gold)}
 /* menu page */
@@ -118,6 +162,7 @@ html[lang=ar] .mhead h1{font-size:clamp(4.4rem,10vw,9.5rem);line-height:1.5}
 .shot{position:sticky;top:96px}.shot .card{height:min(66svh,600px)}.shot picture{display:contents}.shot img{height:116%}
 .shot .glass{position:absolute;inset-inline-start:16px;bottom:16px;border-radius:99px;padding:5px 14px;font-size:.8438rem;transition:opacity .3s}
 .list h2{color:var(--gold);margin-bottom:.3em}
+.list .intro{position:relative;display:block;color:#ECECEF;font-size:clamp(1.0625rem,1.5vw,1.3rem);margin-bottom:10px}
 .list li{position:relative;display:flex;align-items:center;gap:clamp(14px,1.7vw,24px);padding:clamp(12px,1.7svh,18px) 0}
 .list li+li::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,#e3bc6a80,#e3bc6a14)}[dir=rtl] .list li+li::before{background:linear-gradient(270deg,#e3bc6a80,#e3bc6a14)}
 .list i{flex:none;display:grid;place-items:center;width:clamp(68px,5.6vw,82px);aspect-ratio:1;border-radius:31%;background:var(--card2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .3s,color .3s,scale .45s var(--out)}
@@ -140,10 +185,10 @@ html[lang=ar] .mhead h1{font-size:clamp(4.4rem,10vw,9.5rem);line-height:1.5}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 ::view-transition-group(photo){border-radius:32px;overflow:clip}::view-transition-old(photo),::view-transition-new(photo){height:100%;object-fit:cover}
 /* award */
-.award{text-align:center;padding-block:clamp(110px,17vw,240px)}
+.award{text-align:center;padding-block:clamp(110px,15vw,220px)}
 .award h2{font-size:clamp(2.7rem,8.4vw,7.6rem);max-width:13ch;margin:0 auto .4em}
 html:not(.js) .award h2 span{color:var(--gold)}.js .award h2 span{color:#6E6E73;transition:color .45s}.js .award h2 span.lit{color:var(--gold)}
-html[lang=ar] .award h2{font-size:clamp(2.2rem,7.2vw,6.4rem);max-width:18ch}.award p{font-size:1.2rem;color:#C9C9CF}
+html[lang=ar] .award h2{font-size:clamp(2.2rem,7.2vw,6.4rem);max-width:18ch}.award p{font-size:clamp(1.0625rem,1.5vw,1.3rem);color:#C9C9CF;max-width:34em;margin-inline:auto}.award .btn{margin-top:26px;font-size:1.0625rem}
 /* visit */
 .place{min-height:min(88svh,780px);display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:clamp(20px,4vw,64px);padding:clamp(16px,2vw,28px)}
 .place .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(#0002 20%,#000d 92%)}
@@ -178,6 +223,24 @@ address{font-style:normal;font-size:1.2rem;margin:18px 0 28px}address small{disp
 .spot{display:flex;align-items:center;gap:clamp(16px,2vw,28px);padding:clamp(18px,2vw,28px);margin-top:clamp(12px,1.4vw,20px)}
 .spot i{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:#ffffff14;box-shadow:inset 0 0 0 1px var(--line);color:var(--gold)}.spot svg{width:29px;height:29px}
 .spot p{flex:1}.spot b{display:block;font-size:clamp(1.2rem,1.8vw,1.55rem);line-height:1.3;letter-spacing:-.015em}html[lang=ar] .spot b{letter-spacing:0;line-height:1.6}.spot span{display:block;margin-top:3px;color:var(--mute)}.spot .btn{white-space:nowrap}
+/* three steps to the door */
+.way{padding:clamp(22px,3.4vw,52px);margin-top:clamp(12px,1.4vw,20px)}.way h3{font-size:clamp(1.9rem,3.8vw,3.3rem);line-height:1.1;letter-spacing:-.028em}html[lang=ar] .way h3{letter-spacing:0;line-height:1.45}
+.way ol{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,48px);list-style:none;padding:0;margin:clamp(18px,2.4vw,34px) 0;counter-reset:n}
+.way li{counter-increment:n}.way li::before{content:counter(n);display:block;font-size:clamp(4rem,8.4vw,7.4rem);line-height:.95;font-weight:700;letter-spacing:-.05em;color:var(--gold)}
+.way li b{display:block;font-size:clamp(1.25rem,1.8vw,1.55rem);line-height:1.3;margin:.35em 0 .1em}.way li span,.way>p{color:#C9C9CF;text-wrap:pretty}html[lang=ar] .way li b{line-height:1.6}
+.way>p{padding-top:18px;box-shadow:inset 0 1px #e3bc6a33}
+/* the sheet where a visitor writes */
+.yours .seal{width:min(80vw,440px)}.yours .more{gap:22px}
+.quiet{min-height:48px;padding:0 14px;font-weight:500;color:#C9C9CF;text-decoration:underline;text-decoration-color:#8D8778;text-underline-offset:4px}.quiet:hover{color:#fff}
+html:has(.pad[open]){overflow:hidden}
+.pad{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;overflow:hidden;overscroll-behavior:contain;color:#F5F5F7;background:radial-gradient(90% 70% at 50% 45%,#2a1d08,#000 76%)}.pad[open]{animation:pad .45s var(--out)}
+@keyframes pad{from{opacity:0;transform:scale(1.05)}}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 var(--pad);font-size:clamp(2rem,6.4vw,4.6rem);font-weight:700;letter-spacing:-.028em;line-height:1.12;color:#8D7B57;pointer-events:none;text-wrap:balance;transition:opacity .3s}html[lang=ar] .hint{letter-spacing:0;line-height:1.5}
+.wrote .hint{opacity:0}.hint span:last-child{display:none}@media(hover:hover) and (pointer:fine){.hint span{display:none}.hint span:last-child{display:inline}}
+.bar{position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.bar b{font-size:1.125rem}.bar [data-close]{justify-self:start;min-height:52px;padding:0 18px;border-radius:99px;font-weight:500}.bar [data-close]:hover{background:#ffffff1c}.bar [data-done]{justify-self:end}.btn:disabled{opacity:.32;pointer-events:none}
+[data-clear]{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;translate:-50%}
 /* who built it */
 .makers{padding-block:clamp(30px,5vw,70px)}.makers h2{font-size:clamp(1.8rem,3.2vw,2.8rem);margin-bottom:22px}
 .makers>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
@@ -189,13 +252,33 @@ address{font-style:normal;font-size:1.2rem;margin:18px 0 28px}address small{disp
 footer{padding:10px var(--pad) 60px;font-size:.8438rem;color:var(--mute);display:grid;gap:10px;max-width:1440px;margin:auto}footer p{max-width:88ch}.credits{margin-top:6px;line-height:1.75}[dir=rtl] .credits{text-align:right}
 .js .r{opacity:0;transform:translateY(38px) scale(.98)}
 .js .r.seen{opacity:1;transform:none;transition:opacity .8s var(--out) var(--d,0s),transform 1s var(--out) var(--d,0s)}
+/* computers, and phones held sideways: two columns */
+@media(min-width:821px),(max-height:500px) and (min-aspect-ratio:3/2){
+.mean,.yours{grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;justify-items:start;text-align:start;column-gap:clamp(28px,6vw,110px)}
+.mean{padding-block:96px 40px}.mean .seal{width:min(66svh,42vw,640px)}.yours .seal{width:min(38vw,480px)}.more{justify-items:start}.mean .was{max-width:32rem}
+.def{font-size:clamp(1.15rem,2.5vw,2.4rem)}.signs{font-size:clamp(1.05rem,2vw,1.9rem)}
+.lane .beat{display:grid;grid-template:1fr/minmax(0,1.2fr) minmax(0,1fr);column-gap:5vw}.lane .beat>:not(.word){grid-column:1}.lane h2{grid-row:2}.lane h2+p{grid-row:3}.lane h2+p+p{grid-row:4}.lane .word{grid-area:1/2/span 4;align-self:end;justify-self:end;font-size:min(27vw,60svh)!important}
+.lane .beats{padding-inline:max(var(--pad),50vw - 760px);padding-bottom:clamp(40px,8svh,90px)}
+.pour .stage{padding:0 max(var(--pad),50vw - 660px);background:radial-gradient(46% 60% at 68% 52%,#3a2708,#000 78%)}[dir=rtl] .pour .stage{background:radial-gradient(46% 60% at 32% 52%,#3a2708,#000 78%)}
+.live .pour .beats{height:100%;align-items:center;width:min(43vw,580px)}
+.pour .beat{display:block}.pour .word{font-size:min(15vw,30svh)!important}.pour h2{font-size:clamp(2.2rem,4.6vw,4.4rem);margin-top:.1em}
+.drawn{inset:12svh auto 12svh 50%;width:46%;height:76svh}[dir=rtl] .drawn{inset:12svh 50% 12svh auto}
+.head{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}.head h2{grid-row:1/span 2;align-self:end}.head p:last-child{grid-row:1/span 2}
+}
+/* less motion, or no JavaScript: pictures and texts one after the other */
+html:not(.live) :is(.mean,.lane .beats,.pour .beats){position:relative;padding-block:clamp(50px,8vw,110px)}
+html:not(.live) .street{position:relative;height:86svh}html:not(.live) .street::after{background:linear-gradient(#0003,#0000 40%,#000)}
+html:not(.live) .beats{display:grid;gap:clamp(44px,6vw,90px);width:auto;max-width:1440px;margin:auto}html:not(.live) .pour .stage{display:flex;flex-direction:column;padding:0 var(--pad);background:none}html:not(.live) .pour .beats{order:3}
+html:not(.live) :is(.brew,.drawn){height:78svh}html:not(.live) .brew{position:relative;background:radial-gradient(60% 56% at 50% 52%,#3a2708,#000 82%)}html:not(.live) .brew:not(.ready){position:absolute}html:not(.live) .drawn{position:relative;inset:0;width:100%}html:not(.live) .brew.ready~.drawn{display:none}
+@media(min-width:821px){html:not(.live) .pour .beats{grid-template-columns:1fr 1fr}}
+html:not(.js) :is(.plate,.yours,[data-write],.try,.seal canvas){display:none}html:not(.js) .seal{width:auto;aspect-ratio:auto;container-type:normal}
 @media(max-width:820px){
 html{scroll-padding:30px 0 104px}
 .nav,.nav.up{top:auto;bottom:max(16px,env(safe-area-inset-bottom))}.nav a{padding:0 16px;min-height:48px}
-.lead{padding-bottom:86px;gap:12px}.lead h1{margin-bottom:2px;font-size:min(2rem,8.1vw)}.state{font-size:.9375rem;gap:14px 11px;height:52px}.state a{padding:0 14px;min-height:36px}.go .btn{padding:0 clamp(11px,8.6vw - 14.5px,26px)}.prize a{font-size:.875rem;min-height:28px}.inside{padding-bottom:130px}
-.bento{display:grid;grid-template-columns:1fr}.c1,.c2{grid-column:auto}.c1{min-height:132vw}.big{font-size:38vw!important;top:2%}
-.c2 .stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.c2 .stack>*{min-height:200px}
-.pour .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:64px var(--pad) 90px;background:radial-gradient(80% 42% at 50% 62%,#3a2708,#000 82%)}.pour svg{max-height:58svh}.pour p{font-size:1.08rem;margin-top:8px}
+.lead{padding-bottom:86px;gap:12px}.lead h1{margin-bottom:2px;font-size:min(2rem,8.1vw)}.state{font-size:.9375rem;gap:14px 11px;height:52px}.state a{padding:0 14px;min-height:36px}.go .btn{padding:0 clamp(11px,8.6vw - 14.5px,26px)}.prize a{font-size:.875rem;min-height:28px}
+.bento{grid-template-columns:minmax(0,1fr)}.c1,.c2{grid-column:auto}.c1{min-height:136vw}.c1 .word{font-size:37vw!important;top:9%}
+.eight ul{grid-template-columns:1fr 1fr}.eight .word{font-size:21vw!important}
+.way ol{grid-template-columns:1fr}.way li{display:grid;grid-template-columns:3.6rem minmax(0,1fr);column-gap:8px;align-items:start}.way li::before{grid-row:1/3;font-size:4.4rem;line-height:.9}.way li b{margin-top:0}
 .place,.makers>div{grid-template-columns:1fr}.place{grid-template-columns:minmax(0,1fr);padding:44vw 12px 12px;gap:26px}.status.far b{white-space:normal!important}.where{padding:0 10px}.acts{justify-content:space-between}.acts a{min-width:66px}
 .doors{grid-template-columns:1fr}.door{min-height:210px}
 .mhead{grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;min-height:0;padding:62px var(--pad) 18px;column-gap:14px}.mhead h1{grid-area:1/1;font-size:20.5vw;white-space:nowrap}html[lang=ar] .mhead h1{font-size:17vw;line-height:1.5}.mhead .note{grid-area:2/1/auto/-1;max-width:none;margin-top:8px;font-size:1rem;line-height:1.45}html[lang=ar] .mhead .note{line-height:1.7}
@@ -206,19 +289,18 @@ html{scroll-padding:30px 0 104px}
 #sweets .shot img{object-position:50% 84%}#drinks .shot img{object-position:50% 68%}
 .list{padding:0 14px 6px}.list h2{position:relative;margin:-60px 4px 6px;font-size:2.35rem;line-height:1.1;color:#fff}html[lang=ar] .list h2{margin-top:-68px;font-size:2.1rem;line-height:1.4}
 .list li{gap:14px;padding:9px 0}.list li+li::before{inset-inline-start:76px}.list i{width:62px;border-radius:19px}
-.dish{font-size:1.1875rem;line-height:1.25;letter-spacing:-.015em}.alt,.what{font-size:.9375rem;line-height:1.4}.what{font-size:.875rem;letter-spacing:-.005em}
+.dish{font-size:1.1875rem;line-height:1.25;letter-spacing:-.015em}.alt,.what{font-size:.9375rem;line-height:1.4}
 .spot{flex-wrap:wrap;align-items:flex-start}.spot p{flex-basis:60%}.spot .btn{flex-basis:100%}.clock .small{padding-inline:13px}
 footer{padding-bottom:120px}
 }
 @media(prefers-reduced-motion:reduce){
 .status.yes span::before{animation:none}.ring .arc,.acts i,.makers i{transition:none}.acts a i,.makers a i{scale:none!important;rotate:none!important}
-html.glide{scroll-behavior:auto}.open,.pour{height:auto}
-@view-transition{navigation:none}.lead>*,.steam path,.mhead *,.js .flat path,.state .yes::before{animation:none}.js .list li:not(.seen)>*{transform:none}.js .list li:not(.seen) svg *{stroke-dashoffset:0}.segwrap,.list i svg *,.door .fill{transition:none}.list li>*{transition:opacity .18s}.list li:hover i{scale:none;rotate:none}.door:hover .fill{scale:none}
+html.glide{scroll-behavior:auto}
+@view-transition{navigation:none}.lead>*,.steam path,.mhead *,.js .flat path,.state .yes::before,.pad[open],#cup.rock{animation:none!important}.js .list li:not(.seen)>*{transform:none}.js .list li:not(.seen) svg *{stroke-dashoffset:0}.segwrap,.segwrap.gone,.list i svg *,.door .fill{transition:none}.list li>*{transition:opacity .18s}.list li:hover i{scale:none;rotate:none}.door:hover .fill{scale:none}
 .seg::before,.nav,.btn{transition:none}.btn:active,.seg a:active,.door:active{scale:none}
 .js .r{transform:none}.js .r.seen{transition:opacity .18s}
 }
 @media(prefers-reduced-transparency:reduce){.glass{background:#1c1c1e;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(min-width:821px){[dir=rtl] .pour .stage{background:radial-gradient(46% 60% at 32% 52%,#3a2708,#000 78%)}}
 @media(max-width:820px){.place .fill::after{background:linear-gradient(#0003,#000b 32%,#000e 60%)}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.acts a{min-width:0;font-size:.8125rem;text-align:center;align-content:start}}
 @media(max-width:820px){.clock .now{gap:16px}.ring{width:112px}.ring b{font-size:1.55rem}.status b{font-size:clamp(1.15rem,5.9vw,1.7rem);white-space:nowrap}}
@@ -230,9 +312,19 @@ html.glide{scroll-behavior:auto}.open,.pour{height:auto}
 /* very short screens: the logo needs the room more than the award line */
 @media(max-height:500px){.prize{display:none}}
 /* no single word left alone on the last line */
-.award p,.tile span,.pour p,.what,.c1 .text p,.clock .small{text-wrap:balance}
+.award p,.what,.intro,.c1 .text p,.c2 li span,.clock .small{text-wrap:balance}.beat p{text-wrap:pretty}
+/* phones held sideways: less height, so smaller words and wider texts */
+@media(max-height:500px) and (min-aspect-ratio:3/2){
+.mean{padding-block:88px 20px}.mean .seal{width:min(68svh,36vw)}.def{font-size:1.2rem}.signs{font-size:1.0625rem}.more{gap:14px}
+html[lang] :is(.lane,.pour) h2{font-size:1.7rem;line-height:1.25;margin:0}html[lang] :is(.lane,.pour) .beat p:not(.word){font-size:1rem;line-height:1.5;margin-top:.3em}
+.lane .beat{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.lane .word{font-size:min(19vw,46svh)!important}.lane .beats{padding-bottom:26px}
+.pour .beat{display:grid;grid-template-columns:auto minmax(0,1fr);justify-content:start;column-gap:18px}.pour .word{grid-area:1/1;font-size:min(10vw,20svh)!important}.pour h2{grid-area:1/2}.live .pour .beats{width:47vw;padding-top:40px}.try .btn{min-height:44px}
+}
+@media(max-height:500px) and (min-aspect-ratio:3/2) and (max-width:820px){.mean{padding-block:14px 78px}.mean .seal{width:min(70svh,36vw)}.lane .beats{padding-bottom:82px}.live .pour .beats{padding:0 0 72px}}
+@media(max-height:640px) and (max-aspect-ratio:3/2){.mean{padding-top:40px}.mean .seal{width:min(80vw,34svh)}}
 </style>
-<script>document.documentElement.className = 'js';
+<script>// "live" is for the scenes that move as you scroll. Without it every text simply stands on the page.
+document.documentElement.className = 'js' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : ' live');
 // The photo you tapped on the home page grows into this page
 addEventListener('pagereveal', (e) => { const c = e.viewTransition && /^#[a-z]+$/.test(location.hash) && document.querySelector(location.hash + ' .card'); if (c) { c.style.viewTransitionName = 'photo'; e.viewTransition.finished.finally(() => { c.style.viewTransitionName = ''; }); } });</script>
 </head>
@@ -242,23 +334,23 @@ addEventListener('pagereveal', (e) => { const c = e.viewTransition && /^#[a-z]+$
 <nav class="nav glass"><a class="name" href="index.html" aria-label="أثر، الصفحة الرئيسية"><svg class="logo" viewBox="-6 -6 428 523" aria-hidden="true"><path d="M406.4,0c-12.6,3.3 -24.6,13.1 -33.9,23c-11.5,11.5 -23.5,23 -25.7,32.8c-1.6,9.8 5.5,17 17.5,25.7c-15.9,13.7 -35,24.1 -57.4,39.9c8.2,-3.3 14.8,-6 21.3,-6.6c-2.2,2.2 -3.3,3.8 -2.7,4.4c14.8,-0.5 25.7,-4.9 33.9,-12c13.1,-10.9 26.8,-24.1 32.3,-38.3c4.9,-13.1 1.1,-23.5 -15.9,-31.2c13.1,-6.6 22.4,-15.3 25.7,-24.6c2.2,-4.9 3.8,-8.8 4.9,-13.1z"/><path d="M392.7,100.1c-3.8,8.2 -9.8,14.8 -17,20.2c-8.2,6 -14.8,9.8 -16.4,15.9c-1.6,6.6 -1.6,13.7 -0.5,21.3c5.5,61.8 11.5,124.7 14.8,187.1c2.2,4.4 6,3.3 9.3,0.5c9.8,-8.8 14.2,-21.3 17.5,-37.7c1.6,-3.8 4.4,-4.9 7.1,-3.3c3.3,2.7 6,6 8.2,9.8c-1.1,-20.8 -4.9,-45.4 -7.7,-70c-4.9,-48.1 -9.8,-96.3 -15.3,-143.9z"/><path d="M232.5,274c2.7,-19.1 8.8,-37.2 17,-54.2c8.2,-17.5 18.1,-30.6 30.1,-38.3c10.9,-7.1 21.9,-6.6 30.6,0.5c11.5,9.8 20.8,24.6 25.7,41.6c-2.2,8.2 -6.6,14.8 -13.7,17c-2.7,0.5 -4.9,-0.5 -6,0c-3.3,7.1 -5.5,15.3 -8.2,24.1c-10.4,-14.2 -23.5,-27.3 -36.6,-39.9c-13.7,13.7 -26.3,30.1 -38.8,49.2z"/><path d="M338,270.8c-1.6,11.5 0,21.3 -4.9,29.5c-15.9,18.1 -39.4,28.4 -60.2,42.7c-3.8,-3.8 -7.7,-6 -12.6,-4.9c-14.8,4.4 -28.4,14.2 -36.6,25.7c-8.2,14.8 -10.9,32.3 -19.7,45.9c-8.8,12 -19.1,20.8 -31.7,25.2c-54.2,13.1 -113.8,21.9 -172.3,36.1c18.6,3.8 38.3,5.5 56.9,8.8c-4.9,4.4 -12.6,7.1 -20.2,11.5c18.6,2.7 38.3,2.7 56.9,7.7c-10.9,4.4 -24.1,6.6 -36.6,12c35,1.1 67.3,-6.6 95.7,-17c21.3,-7.7 37.2,-17.5 47.6,-31.7c11.5,-15.9 15.9,-33.9 25.2,-47.6c10.9,-11.5 29.5,-17 47.6,-24.1c14.2,-6 26.8,-11.5 33.4,-20.2c11.5,-17 19.1,-36.6 31.7,-58c6,-10.9 9.8,-20.2 7.1,-27.9c-2.2,-4.9 -4.4,-9.3 -7.1,-13.7z"/></svg></a><a href="menu.html" aria-current="page">القائمة</a><a href="index.html#visit">زورونا</a><a href="../menu.html" lang="en">English</a></nav>
 <main id="main">
 <header class="mhead"><p class="ghost" lang="ar" dir="rtl" aria-hidden="true">القائمة</p>
-<h1 aria-label="القائمة"><span aria-hidden="true"><span style="--n:0">القائمة</span></span></h1><p class="note">نموذج من مصادر منشورة، والأصناف والأسعار بانتظار تأكيد المقهى.</p>
+<h1 aria-label="القائمة"><span aria-hidden="true"><span style="--n:0">القائمة</span></span></h1><p class="note">نموذج من مصادر منشورة. تشرح النصوص كل صنف بشكل عام، والمكوّنات والأسعار ومسببات الحساسية بانتظار تأكيد المقهى.</p>
 <div class="pills" aria-hidden="true"><div style="--n:0"><img src="../img/dallah-s.webp" alt=""></div><div style="--n:1"><img src="../img/balaleet-s.webp" alt=""></div><div style="--n:2"><img src="../img/sweet.webp" alt=""></div></div></header>
 <div class="segwrap"><nav class="seg glass" aria-label="القائمة"><a href="#breakfast">الفطور</a><a href="#sweets">الحلويات</a><a href="#drinks">المشروبات</a></nav></div>
-<section class="wrap chapter" id="breakfast"><div class="shot"><div class="card"><picture><source media="(max-width:820px)" srcset="../img/balaleet-s.webp"><img src="../img/balaleet.webp" alt=""></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">الفطور</h2><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><circle pathLength="1" cx="24" cy="24" r="19.5"/><path pathLength="1" d="M24.500 24.500a2.500 2.500 0 0 1 5 0 5 5 0 0 1-10 0 7.500 7.500 0 0 1 15 0 10 10 0 0 1-20 0c0-5.500 3.500-9.500 8.500-11.300"/><path pathLength="1" d="M36.700 19.500c1.900 7.500-1.500 14.300-8.200 16.500"/><path pathLength="1" d="M27.300 11.600c1.700.2 3.300.7 4.800 1.600"/><path pathLength="1" d="M11.300 29.300c.9 2.500 2.500 4.500 4.600 6"/></svg></i><p><span class="dish">بلاليط</span><span class="alt" lang="en" dir="ltr">Balaleet</span><span class="what">شعيرية حلوة بالزعفران مع البيض</span></p></li>
-<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M7.300 34.200C3.800 23.500 12 11.500 24 11.500s20.200 12 16.700 22.700c-1 3-4.700 3.300-5.900.5-1.500-3.700-5.300-6.400-10.800-6.400s-9.300 2.700-10.800 6.400c-1.200 2.800-4.900 2.500-5.900-.5Z"/><path pathLength="1" d="M18.500 12.700l2.300 15.900"/><path pathLength="1" d="M29.500 12.700l-2.300 15.900"/><path pathLength="1" d="M9.300 21.300l7.200 9.800"/><path pathLength="1" d="M38.700 21.300l-7.200 9.800"/></svg></i><p><span class="dish">كرواسون بنديكت أثر</span><span class="alt" lang="en" dir="ltr">Athr Croissant Benedict</span></p></li>
-<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M6.500 33.800h35v5c0 1.700-1.300 3-3 3h-29c-1.700 0-3-1.300-3-3Z"/><path pathLength="1" d="M9 25.800h30c1.400 0 2.500 1.100 2.500 2.500v5.500h-35v-5.500c0-1.400 1.100-2.500 2.500-2.500Z"/><path pathLength="1" d="M11.300 25.800c-1.700-1.200-1.400-3.900.8-4.300.2-6.100 3.700-10 8.700-10s8.500 3.900 8.700 10c2.200.4 2.500 3.100.8 4.300"/><path pathLength="1" d="M12.100 21.500c1.400 1.500 3 1.500 4.300 0 1.300 1.500 3.200 1.500 4.400 0 1.200 1.500 3.100 1.500 4.400 0 1.300 1.500 2.900 1.500 4.300 0"/><circle pathLength="1" cx="35.9" cy="22.9" r="2.9"/><path pathLength="1" d="M35.900 20c.2-1.700 1-2.900 2.500-3.600"/></svg></i><p><span class="dish">فرنش توست قطري</span><span class="alt" lang="en" dir="ltr">Qatari French toast</span><span class="what">خبز بنكهة الكرك مع التوت والآيس كريم</span></p></li></ul></div></section>
-<section class="wrap chapter" id="sweets"><div class="shot"><div class="card"><picture><img src="../img/sweet.webp" alt="" loading="lazy"></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">الحلويات</h2><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5.500 21.500h24v17h-24Z"/><path pathLength="1" d="M5.500 21.500l10-9.500h27l-13 9.500"/><path pathLength="1" d="M42.500 12v16.500l-13 10"/><path pathLength="1" d="M5.500 27h24l13-9.700"/><path pathLength="1" d="M5.500 33h24l13-10"/><circle pathLength="1" cx="17" cy="17" r="0.7"/><circle pathLength="1" cx="23" cy="15.5" r="0.7"/><circle pathLength="1" cx="28.5" cy="17.5" r="0.7"/><circle pathLength="1" cx="34" cy="14.7" r="0.7"/></svg></i><p><span class="dish">تيراميسو بالقهوة العربية</span><span class="alt" lang="en" dir="ltr">Arabic coffee tiramisu</span></p></li>
-<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 25.500h38v13c0 .9-.6 1.500-1.500 1.500h-35c-.9 0-1.500-.6-1.500-1.500Z"/><path pathLength="1" d="M5 25.500c6.500-5 16.500-9.200 28-9.700 5.500 1 9.400 4.700 10 9.700"/><path pathLength="1" d="M5 32.500c2.700-1.700 5.300 1.500 8.200 0s5.300 1.500 8.200 0 5.300 1.500 8.200 0 5.300 1.500 8.200 0c1.800-.9 3.600-.5 5.200 0"/><path pathLength="1" d="M20.500 18.800c2-3.700 5.300-6.800 8.700-8.300 1.900.5 2.900 1.900 2.900 3.700-2.900 2.700-7.200 4.500-11.600 4.600Z"/><path pathLength="1" d="M30.500 10.900c.2-2.300 1.200-4.200 3-5.400"/><path pathLength="1" d="M31.700 12.300c1.900-1.400 4.200-1.700 6.300-1"/></svg></i><p><span class="dish">كيكة الجزر</span><span class="alt" lang="en" dir="ltr">Carrot cake</span></p></li>
-<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M4.500 32.300c0-4.800 3.600-8.300 8.500-8.300h22c4.900 0 8.500 3.500 8.500 8.300s-3.600 7.700-8.500 7.700H13c-4.900 0-8.500-2.900-8.500-7.700Z"/><path pathLength="1" d="M4.900 30c1.800 3.300 5.200 2.900 6.800 1.300 1.500 3.700 5.600 4.200 7.300.6 1.700 2.300 4.600 2.200 6-.3 1.500 4.600 6.300 4.700 7.700.6 2.400 2.700 8.400 2.300 10.400-2.200"/><path pathLength="1" d="M10 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M17.600 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M25.200 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M32.800 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/></svg></i><p><span class="dish">إكلير</span><span class="alt" lang="en" dir="ltr">Éclairs</span></p></li></ul></div></section>
-<section class="wrap chapter" id="drinks"><div class="shot"><div class="card"><picture><source media="(max-width:820px)" srcset="../img/dallah-s.webp"><img src="../img/dallah.webp" alt="" loading="lazy"></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">المشروبات</h2><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M16.500 41.500c-6-5-5.500-12.300.6-17.300L15 17.500h14.500l-2.100 6.700c6.100 5 6.600 12.300.6 17.300Z"/><path pathLength="1" d="M14.600 17.500c.2-5.200 3.700-8 7.650-9.700 3.950 1.700 7.450 4.500 7.650 9.700Z"/><path pathLength="1" d="M22.250 7.800V4.500"/><path pathLength="1" d="M16 21c-4-.2-5.200-7.700-12.500-6.800 2.300 2.200 3 4.500 3.700 7.300.8 3.200 2.300 5.700 5.200 7"/><path pathLength="1" d="M28.700 20.500C35 14.800 43.200 18.700 41.700 27.200c-.8 4.400-4.300 8.100-10 9"/><path pathLength="1" d="M13 32c5.500 2.300 13 2.300 18.500 0"/></svg></i><p><span class="dish">قهوة قطرية</span><span class="alt" lang="en" dir="ltr">Qatari coffee</span><span class="what">تُقدَّم في الفنجان</span></p></li>
-<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M12.500 12.500h23l-2.300 27c-.1 1.700-1.400 3-3.200 3H18c-1.800 0-3.100-1.300-3.200-3Z"/><path pathLength="1" d="M13.300 21.500c3.500-2.300 6.900 2.200 10.700 0s7.200-2.300 10.700 0"/><path pathLength="1" d="M19.500 37.500c-1.200-6.700 2.300-10.700 9.500-11 .5 7.200-2.800 11.500-9.500 11Z"/><path pathLength="1" d="M19.500 37.500c1.700-3.200 3.700-5.500 6.200-7.300"/><path pathLength="1" d="M26.500 12.500l2.700-8h4.300"/></svg></i><p><span class="dish">ماتشا لاتيه</span><span class="alt" lang="en" dir="ltr">Signature matcha latte</span></p></li>
-<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M7 21.500h27.500v8c0 7.200-5.500 11.500-13.750 11.500S7 36.700 7 29.500Z"/><path pathLength="1" d="M34.500 24.500h2.700c6.500 0 6.300 9.800-1.700 9.800h-2"/><path pathLength="1" d="M7 21.500c-.7-4.500 3.300-6.800 6.800-5.500 2-4.300 8.700-4.600 11.200-.6 1.700-.6 3.400-.5 4.800.1 2.900 1 5.300 3 4.700 6"/><path pathLength="1" d="M25.700 15l5.500-9c1.500-1.900 4.900.1 4 2.400l-4.200 7.700"/><path pathLength="1" d="M7.300 30.500c3-2 6 1.900 9 0s6 1.900 9 0 5.900 1.600 8.900.2"/></svg></i><p><span class="dish">تيراميسو لاتيه</span><span class="alt" lang="en" dir="ltr">Tiramisu latte</span></p></li></ul></div></section>
+<section class="wrap chapter" id="breakfast"><div class="shot"><div class="card"><picture><source media="(max-width:820px)" srcset="../img/balaleet-s.webp"><img src="../img/balaleet.webp" alt=""></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">الفطور</h2><p class="intro r">الحلو والمالح على سفرة واحدة.</p><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><circle pathLength="1" cx="24" cy="24" r="19.5"/><path pathLength="1" d="M24.500 24.500a2.500 2.500 0 0 1 5 0 5 5 0 0 1-10 0 7.500 7.500 0 0 1 15 0 10 10 0 0 1-20 0c0-5.500 3.500-9.500 8.500-11.300"/><path pathLength="1" d="M36.700 19.500c1.900 7.500-1.500 14.300-8.200 16.500"/><path pathLength="1" d="M27.300 11.600c1.700.2 3.300.7 4.800 1.600"/><path pathLength="1" d="M11.300 29.300c.9 2.500 2.500 4.500 4.600 6"/></svg></i><p><span class="dish">بلاليط</span><span class="alt" lang="en" dir="ltr">Balaleet</span><span class="what">شعيرية رفيعة محلاة قليلًا بالسكر والزعفران والهيل، وفوقها أومليت ذهبي. الحلو والمالح في لقمة واحدة.</span></p></li>
+<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M7.300 34.200C3.800 23.500 12 11.500 24 11.500s20.200 12 16.700 22.700c-1 3-4.700 3.300-5.900.5-1.500-3.700-5.300-6.400-10.800-6.400s-9.300 2.700-10.800 6.400c-1.200 2.800-4.900 2.500-5.900-.5Z"/><path pathLength="1" d="M18.500 12.700l2.300 15.900"/><path pathLength="1" d="M29.500 12.700l-2.300 15.900"/><path pathLength="1" d="M9.300 21.300l7.200 9.800"/><path pathLength="1" d="M38.700 21.300l-7.200 9.800"/></svg></i><p><span class="dish">كرواسون بنديكت أثر</span><span class="alt" lang="en" dir="ltr">Athr Croissant Benedict</span><span class="what">يقوم بيض بنديكت عادةً على بيض بوشيه وصلصة الهولنديز الدافئة. وفي أثر يأتي على كرواسون.</span></p></li>
+<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M6.500 33.800h35v5c0 1.700-1.300 3-3 3h-29c-1.700 0-3-1.300-3-3Z"/><path pathLength="1" d="M9 25.800h30c1.400 0 2.500 1.100 2.500 2.500v5.500h-35v-5.500c0-1.400 1.100-2.500 2.500-2.500Z"/><path pathLength="1" d="M11.300 25.800c-1.700-1.200-1.400-3.900.8-4.300.2-6.100 3.700-10 8.700-10s8.500 3.900 8.700 10c2.200.4 2.500 3.100.8 4.300"/><path pathLength="1" d="M12.100 21.500c1.400 1.500 3 1.500 4.300 0 1.300 1.500 3.200 1.500 4.400 0 1.200 1.500 3.100 1.500 4.400 0 1.300 1.500 2.900 1.500 4.300 0"/><circle pathLength="1" cx="35.9" cy="22.9" r="2.9"/><path pathLength="1" d="M35.900 20c.2-1.700 1-2.900 2.500-3.600"/></svg></i><p><span class="dish">فرنش توست قطري</span><span class="alt" lang="en" dir="ltr">Qatari French toast</span><span class="what">خبز بريوش بنكهة الكرك، وهو الشاي بالحليب والهيل الذي يُشرب في قطر طوال اليوم. يُقدَّم مع التوت الطازج والآيس كريم.</span></p></li></ul></div></section>
+<section class="wrap chapter" id="sweets"><div class="shot"><div class="card"><picture><img src="../img/sweet.webp" alt="" loading="lazy"></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">الحلويات</h2><p class="intro r">بعد الفطور، أو بدلًا منه.</p><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5.500 21.500h24v17h-24Z"/><path pathLength="1" d="M5.500 21.500l10-9.500h27l-13 9.500"/><path pathLength="1" d="M42.500 12v16.500l-13 10"/><path pathLength="1" d="M5.500 27h24l13-9.700"/><path pathLength="1" d="M5.500 33h24l13-10"/><circle pathLength="1" cx="17" cy="17" r="0.7"/><circle pathLength="1" cx="23" cy="15.5" r="0.7"/><circle pathLength="1" cx="28.5" cy="17.5" r="0.7"/><circle pathLength="1" cx="34" cy="14.7" r="0.7"/></svg></i><p><span class="dish">تيراميسو بالقهوة العربية</span><span class="alt" lang="en" dir="ltr">Arabic coffee tiramisu</span><span class="what">الحلوى الإيطالية بقهوة خليجية، فيجتمع طعم الهيل مع الكريمة. ويقول أحد الأدلة المحلية: إن طلبت حلوى واحدة فلتكن هذه.</span></p></li>
+<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 25.500h38v13c0 .9-.6 1.500-1.500 1.500h-35c-.9 0-1.500-.6-1.500-1.500Z"/><path pathLength="1" d="M5 25.500c6.500-5 16.500-9.200 28-9.700 5.500 1 9.400 4.700 10 9.700"/><path pathLength="1" d="M5 32.500c2.700-1.700 5.300 1.500 8.200 0s5.300 1.500 8.200 0 5.300 1.500 8.200 0 5.300 1.500 8.200 0c1.800-.9 3.600-.5 5.200 0"/><path pathLength="1" d="M20.500 18.800c2-3.700 5.300-6.800 8.700-8.300 1.900.5 2.900 1.900 2.900 3.700-2.900 2.700-7.200 4.500-11.600 4.600Z"/><path pathLength="1" d="M30.500 10.900c.2-2.300 1.200-4.200 3-5.400"/><path pathLength="1" d="M31.700 12.300c1.900-1.400 4.200-1.700 6.300-1"/></svg></i><p><span class="dish">كيكة الجزر</span><span class="alt" lang="en" dir="ltr">Carrot cake</span><span class="what">كيكة طرية بالجزر المبشور والبهارات، وتُغطى عادةً بكريمة الجبن.</span></p></li>
+<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M4.500 32.300c0-4.800 3.600-8.300 8.500-8.300h22c4.900 0 8.500 3.500 8.500 8.300s-3.600 7.700-8.500 7.700H13c-4.900 0-8.500-2.900-8.500-7.700Z"/><path pathLength="1" d="M4.900 30c1.800 3.300 5.200 2.900 6.800 1.300 1.500 3.700 5.600 4.200 7.300.6 1.700 2.300 4.600 2.200 6-.3 1.500 4.600 6.300 4.700 7.700.6 2.400 2.700 8.400 2.300 10.400-2.200"/><path pathLength="1" d="M10 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M17.600 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M25.200 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/><path pathLength="1" d="M32.800 24c-1.700-3.700 1-5.600 2.600-9 1.600 3.400 4.300 5.300 2.600 9"/></svg></i><p><span class="dish">إكلير</span><span class="alt" lang="en" dir="ltr">Éclairs</span><span class="what">عجينة خفيفة مجوّفة تُحشى بالكريمة، وتعلوها الشوكولاتة عادةً.</span></p></li></ul></div></section>
+<section class="wrap chapter" id="drinks"><div class="shot"><div class="card"><picture><source media="(max-width:820px)" srcset="../img/dallah-s.webp"><img src="../img/dallah.webp" alt="" loading="lazy"></picture><span class="glass">صورة توضيحية</span></div></div><div class="list"><h2 class="r">المشروبات</h2><p class="intro r">من الدلة، أو من بار القهوة.</p><ul><li style="--d:0ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M16.500 41.500c-6-5-5.500-12.300.6-17.300L15 17.500h14.500l-2.100 6.700c6.100 5 6.600 12.300.6 17.300Z"/><path pathLength="1" d="M14.600 17.500c.2-5.200 3.700-8 7.650-9.700 3.950 1.700 7.450 4.500 7.650 9.700Z"/><path pathLength="1" d="M22.250 7.800V4.500"/><path pathLength="1" d="M16 21c-4-.2-5.200-7.700-12.500-6.800 2.300 2.200 3 4.500 3.700 7.300.8 3.200 2.300 5.700 5.200 7"/><path pathLength="1" d="M28.700 20.500C35 14.800 43.200 18.700 41.700 27.200c-.8 4.400-4.300 8.100-10 9"/><path pathLength="1" d="M13 32c5.500 2.300 13 2.300 18.500 0"/></svg></i><p><span class="dish">قهوة قطرية</span><span class="alt" lang="en" dir="ltr">Qatari coffee</span><span class="what">حبوب محمصة تحميصًا خفيفًا تُغلى مع الهيل، وأحيانًا مع الزعفران. لونها ذهبي، وتُقدَّم في فنجان صغير بلا مقبض.</span></p></li>
+<li style="--d:50ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M12.500 12.500h23l-2.300 27c-.1 1.700-1.400 3-3.200 3H18c-1.800 0-3.100-1.300-3.200-3Z"/><path pathLength="1" d="M13.300 21.500c3.500-2.300 6.900 2.200 10.700 0s7.200-2.300 10.700 0"/><path pathLength="1" d="M19.500 37.500c-1.200-6.700 2.300-10.700 9.500-11 .5 7.200-2.800 11.500-9.500 11Z"/><path pathLength="1" d="M19.500 37.500c1.700-3.200 3.700-5.500 6.200-7.300"/><path pathLength="1" d="M26.500 12.500l2.700-8h4.300"/></svg></i><p><span class="dish">ماتشا لاتيه</span><span class="alt" lang="en" dir="ltr">Signature matcha latte</span><span class="what">شاي أخضر مطحون ناعمًا يُخلط مع الحليب. طعمه منعش وكريمي مع لمسة عشبية.</span></p></li>
+<li style="--d:100ms"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M7 21.500h27.500v8c0 7.200-5.500 11.500-13.750 11.500S7 36.700 7 29.500Z"/><path pathLength="1" d="M34.500 24.500h2.700c6.500 0 6.300 9.800-1.700 9.800h-2"/><path pathLength="1" d="M7 21.500c-.7-4.500 3.300-6.800 6.800-5.500 2-4.300 8.700-4.600 11.200-.6 1.700-.6 3.400-.5 4.800.1 2.900 1 5.300 3 4.700 6"/><path pathLength="1" d="M25.700 15l5.500-9c1.500-1.900 4.900.1 4 2.400l-4.200 7.700"/><path pathLength="1" d="M7.300 30.500c3-2 6 1.900 9 0s6 1.900 9 0 5.900 1.600 8.900.2"/></svg></i><p><span class="dish">تيراميسو لاتيه</span><span class="alt" lang="en" dir="ltr">Tiramisu latte</span><span class="what">حلوى التيراميسو في كوب: قهوة وحليب بنكهة الكاكاو والكريمة.</span></p></li></ul></div></section>
 <section class="wrap end"><h2 class="r">نراكم في السوق</h2><p class="r"><a class="btn" href="index.html#visit">زورونا</a><a class="btn soft" href="https://www.google.com/maps/dir/?api=1&destination=Athr+Caf%C3%A9&destination_place_id=ChIJk39uKgDFRT4RAh-d7qUNPEY">الاتجاهات</a></p></section>
 </main>
 <section class="wrap makers"><h2 class="r">بناء الموقع</h2><div><a class="card r" style="--d:0s" dir="ltr" href="https://www.instagram.com/sayonarakas/" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.1" cy="6.9" r=".7" fill="currentColor"/></svg></i><span><b>Kurt Ceniza</b>@sayonarakas</span></a><a class="card r" style="--d:0.1s" dir="ltr" href="https://www.instagram.com/cruhq9s/" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.1" cy="6.9" r=".7" fill="currentColor"/></svg></i><span><b>Cris Adviento</b>@cruhq9s</span></a></div></section>
-<footer><svg class="logo" viewBox="-6 -6 428 523" aria-hidden="true"><path d="M406.4,0c-12.6,3.3 -24.6,13.1 -33.9,23c-11.5,11.5 -23.5,23 -25.7,32.8c-1.6,9.8 5.5,17 17.5,25.7c-15.9,13.7 -35,24.1 -57.4,39.9c8.2,-3.3 14.8,-6 21.3,-6.6c-2.2,2.2 -3.3,3.8 -2.7,4.4c14.8,-0.5 25.7,-4.9 33.9,-12c13.1,-10.9 26.8,-24.1 32.3,-38.3c4.9,-13.1 1.1,-23.5 -15.9,-31.2c13.1,-6.6 22.4,-15.3 25.7,-24.6c2.2,-4.9 3.8,-8.8 4.9,-13.1z"/><path d="M392.7,100.1c-3.8,8.2 -9.8,14.8 -17,20.2c-8.2,6 -14.8,9.8 -16.4,15.9c-1.6,6.6 -1.6,13.7 -0.5,21.3c5.5,61.8 11.5,124.7 14.8,187.1c2.2,4.4 6,3.3 9.3,0.5c9.8,-8.8 14.2,-21.3 17.5,-37.7c1.6,-3.8 4.4,-4.9 7.1,-3.3c3.3,2.7 6,6 8.2,9.8c-1.1,-20.8 -4.9,-45.4 -7.7,-70c-4.9,-48.1 -9.8,-96.3 -15.3,-143.9z"/><path d="M232.5,274c2.7,-19.1 8.8,-37.2 17,-54.2c8.2,-17.5 18.1,-30.6 30.1,-38.3c10.9,-7.1 21.9,-6.6 30.6,0.5c11.5,9.8 20.8,24.6 25.7,41.6c-2.2,8.2 -6.6,14.8 -13.7,17c-2.7,0.5 -4.9,-0.5 -6,0c-3.3,7.1 -5.5,15.3 -8.2,24.1c-10.4,-14.2 -23.5,-27.3 -36.6,-39.9c-13.7,13.7 -26.3,30.1 -38.8,49.2z"/><path d="M338,270.8c-1.6,11.5 0,21.3 -4.9,29.5c-15.9,18.1 -39.4,28.4 -60.2,42.7c-3.8,-3.8 -7.7,-6 -12.6,-4.9c-14.8,4.4 -28.4,14.2 -36.6,25.7c-8.2,14.8 -10.9,32.3 -19.7,45.9c-8.8,12 -19.1,20.8 -31.7,25.2c-54.2,13.1 -113.8,21.9 -172.3,36.1c18.6,3.8 38.3,5.5 56.9,8.8c-4.9,4.4 -12.6,7.1 -20.2,11.5c18.6,2.7 38.3,2.7 56.9,7.7c-10.9,4.4 -24.1,6.6 -36.6,12c35,1.1 67.3,-6.6 95.7,-17c21.3,-7.7 37.2,-17.5 47.6,-31.7c11.5,-15.9 15.9,-33.9 25.2,-47.6c10.9,-11.5 29.5,-17 47.6,-24.1c14.2,-6 26.8,-11.5 33.4,-20.2c11.5,-17 19.1,-36.6 31.7,-58c6,-10.9 9.8,-20.2 7.1,-27.9c-2.2,-4.9 -4.4,-9.3 -7.1,-13.7z"/></svg><p>هذا نموذج يوضح كيف يمكن أن يبدو موقع أثر. ليس موقع المقهى الرسمي، والاسم والشعار ملك لأثر.</p><div><p>صور توضيحية ليست لأثر ولا لأطباقه، وقد قُصّت وعُدّلت ألوانها:</p><ul class="credits" lang="en" dir="ltr"><li><a href="https://commons.wikimedia.org/wiki/File:Doha_Souq_Waqif_Main_Street_02.jpg">Souq Waqif</a>, Zairon (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Doha_Souq_Waqif_1.jpg">Souq alley</a>, Zairon (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Traditional_Qatari_coffee_and_dates_on_a_table.jpg">Qatari coffee</a>, Bfarn (<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Pasta_Balaleet_Sago_Sweet_Flowers_Rose_Pistatio.jpg">Balaleet</a>, Nawal Abbas (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Sago_Balaleet_Pasta_Arab_Arabia_Arabian.jpg">Sago balaleet</a>, Nawal Abbas (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>)</li></ul></div></footer>
-<script type="application/json" id="words">{"open":"مفتوح الآن","until":"حتى #","shut":"مغلق الآن","opens":"يفتح #","left":"يغلق بعد #","wait":"بعد #","and":" و","h":["ساعة","ساعتين","ساعات","ساعة"],"m":["دقيقة","دقيقتين","دقائق","دقيقة"],"am":"ص","pm":"م","odd":"أوقات خاصة","ask":"اسأل المقهى","week":[[[480,1320]],[[480,1320]],[[480,1320]],[[480,1320]],[[480,1365]],[[480,660],[780,1365]],[[480,1320]]],"special":[{"from":"2027-02-08","to":"2027-03-12","why":"أوقات رمضان والعيد غير مؤكدة"}]}</script>
+<footer><svg class="logo" viewBox="-6 -6 428 523" aria-hidden="true"><path d="M406.4,0c-12.6,3.3 -24.6,13.1 -33.9,23c-11.5,11.5 -23.5,23 -25.7,32.8c-1.6,9.8 5.5,17 17.5,25.7c-15.9,13.7 -35,24.1 -57.4,39.9c8.2,-3.3 14.8,-6 21.3,-6.6c-2.2,2.2 -3.3,3.8 -2.7,4.4c14.8,-0.5 25.7,-4.9 33.9,-12c13.1,-10.9 26.8,-24.1 32.3,-38.3c4.9,-13.1 1.1,-23.5 -15.9,-31.2c13.1,-6.6 22.4,-15.3 25.7,-24.6c2.2,-4.9 3.8,-8.8 4.9,-13.1z"/><path d="M392.7,100.1c-3.8,8.2 -9.8,14.8 -17,20.2c-8.2,6 -14.8,9.8 -16.4,15.9c-1.6,6.6 -1.6,13.7 -0.5,21.3c5.5,61.8 11.5,124.7 14.8,187.1c2.2,4.4 6,3.3 9.3,0.5c9.8,-8.8 14.2,-21.3 17.5,-37.7c1.6,-3.8 4.4,-4.9 7.1,-3.3c3.3,2.7 6,6 8.2,9.8c-1.1,-20.8 -4.9,-45.4 -7.7,-70c-4.9,-48.1 -9.8,-96.3 -15.3,-143.9z"/><path d="M232.5,274c2.7,-19.1 8.8,-37.2 17,-54.2c8.2,-17.5 18.1,-30.6 30.1,-38.3c10.9,-7.1 21.9,-6.6 30.6,0.5c11.5,9.8 20.8,24.6 25.7,41.6c-2.2,8.2 -6.6,14.8 -13.7,17c-2.7,0.5 -4.9,-0.5 -6,0c-3.3,7.1 -5.5,15.3 -8.2,24.1c-10.4,-14.2 -23.5,-27.3 -36.6,-39.9c-13.7,13.7 -26.3,30.1 -38.8,49.2z"/><path d="M338,270.8c-1.6,11.5 0,21.3 -4.9,29.5c-15.9,18.1 -39.4,28.4 -60.2,42.7c-3.8,-3.8 -7.7,-6 -12.6,-4.9c-14.8,4.4 -28.4,14.2 -36.6,25.7c-8.2,14.8 -10.9,32.3 -19.7,45.9c-8.8,12 -19.1,20.8 -31.7,25.2c-54.2,13.1 -113.8,21.9 -172.3,36.1c18.6,3.8 38.3,5.5 56.9,8.8c-4.9,4.4 -12.6,7.1 -20.2,11.5c18.6,2.7 38.3,2.7 56.9,7.7c-10.9,4.4 -24.1,6.6 -36.6,12c35,1.1 67.3,-6.6 95.7,-17c21.3,-7.7 37.2,-17.5 47.6,-31.7c11.5,-15.9 15.9,-33.9 25.2,-47.6c10.9,-11.5 29.5,-17 47.6,-24.1c14.2,-6 26.8,-11.5 33.4,-20.2c11.5,-17 19.1,-36.6 31.7,-58c6,-10.9 9.8,-20.2 7.1,-27.9c-2.2,-4.9 -4.4,-9.3 -7.1,-13.7z"/></svg><p>هذا نموذج يوضح كيف يمكن أن يبدو موقع أثر. ليس موقع المقهى الرسمي، والاسم والشعار ملك لأثر.</p><div><p>صور توضيحية ليست لأثر ولا لأطباقه، وقد قُصّت وعُدّلت ألوانها:</p><ul class="credits" lang="en" dir="ltr"><li><a href="https://commons.wikimedia.org/wiki/File:Doha_Souq_Waqif_Main_Street_02.jpg">Souq Waqif</a>, Zairon (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Doha_Souq_Waqif_1.jpg">Souq alley</a>, Zairon (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Traditional_Qatari_coffee_and_dates_on_a_table.jpg">Qatari coffee</a>, Bfarn (<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Pasta_Balaleet_Sago_Sweet_Flowers_Rose_Pistatio.jpg">Balaleet</a>, Nawal Abbas (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>)</li><li><a href="https://commons.wikimedia.org/wiki/File:Sago_Balaleet_Pasta_Arab_Arabia_Arabian.jpg">Sago balaleet</a>, Nawal Abbas (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>)</li></ul></div><div><p>مصادر المعلومات:</p><ul class="credits" lang="en" dir="ltr"><li>The word athr: <a href="https://www.laneslexicon.com/word/%D8%A3%D8%AB%D8%B1">Lane’s Lexicon</a></li><li>The name of the souq: <a href="https://gulfnews.com/world/gulf/qatar/ancient-souq-back-in-business-1.153736">Gulf News</a></li><li>The courtyard, the door, the dishes: <a href="https://qatarunseen.com/places/athr-cafe-souq-waqif/">Qatar Unseen</a></li><li>Balaleet: <a href="https://www.aljazeera.com/features/longform/2022/10/17/sunshine-for-breakfast-a-chat-with-qatars-iconic-shomous">Al Jazeera</a></li><li>Serving coffee: <a href="https://artsandculture.google.com/story/FAWBqF3aWg79TA">National Museum of Qatar</a></li><li>Coffee and karak: <a href="https://visitqatar.com/intl-en/things-to-do/get-inspired/culture-of-coffee">Visit Qatar</a></li></ul></div></footer>
+<script type="application/json" id="words">{"open":"مفتوح الآن","until":"حتى #","shut":"مغلق الآن","opens":"يفتح #","left":"يغلق بعد #","wait":"بعد #","and":" و","h":["ساعة","ساعتين","ساعات","ساعة"],"m":["دقيقة","دقيقتين","دقائق","دقيقة"],"am":"ص","pm":"م","odd":"أوقات خاصة","ask":"اسأل المقهى","shook":"اكتفيت، شكرًا. هكذا تُقال بلا كلام.","base":"../","week":[[[480,1320]],[[480,1320]],[[480,1320]],[[480,1320]],[[480,1365]],[[480,660],[780,1365]],[[480,1320]]],"special":[{"from":"2027-02-08","to":"2027-03-12","why":"أوقات رمضان والعيد غير مؤكدة"}]}</script>
 <script>const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),part=(p,a,b)=>clamp((p-a)/(b-a)),soft=t=>t*t*(3-2*t);
@@ -266,39 +358,115 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),part=(p,a,b)=>clamp((p-a)/(b-
 const through=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight||1))};
 // -1 below the screen, 0 centred, 1 above it
 const drift=el=>{const r=el.getBoundingClientRect();return clamp((innerHeight/2-(r.top+r.height/2))/(innerHeight/2+r.height/2),-1,1)};
+const near=(el,m=0)=>{const r=el.getBoundingClientRect();return r.top<innerHeight+m&&r.bottom>-m};
+const tween=(ms,f)=>{if(still)return f(1);const t0=performance.now(),go=n=>{const t=clamp((n-t0)/ms);f(t);if(t<1)requestAnimationFrame(go)};requestAnimationFrame(go)};
 
-const nav=$('.nav'),open=$('.open'),box=$('.scene'),street=$('.street'),lead=$('.lead'),inside=$('.inside'),label=$('.label');
-const pour=$('.pour'),pot=$('#pot'),stream=$('#stream'),coffee=$('#coffee'),steam=$('.steam'),brew=$('.brew');
-const lit=$$('.award h2 span'),slow=$$('[data-slow]'),slide=$$('[data-slide]');
-// The logo gets the free space between the label and the headline, on every screen. hero3d.js reads the same numbers.
-function fit(){
- const w=box.clientWidth,h=box.clientHeight,wide=innerWidth>820,beside=lead.offsetWidth<innerWidth*.8,top=beside?40:wide?104:label.offsetHeight+9;
- const room=Math.max(96,h-(beside?(wide?16:80):lead.offsetHeight+14)-top);
- const far=Math.max(300*h/w,w<700?450:540,272.5*h/room),mid=Math.min(h*(w<700?.4:.365),top+room/2),tall=265.5*h/far;
- box.dataset.far=far;box.dataset.mid=mid/h;$('.flat').style.cssText=`top:${mid-tall/2}px;height:${tall}px;bottom:auto`;
+const nav=$('.nav'),open=$('.open'),slow=$$('[data-slow]');let shift=.12,home=null,queued=false;
+// A canvas that paints itself in gold ink. make(S) gives the strokes for a square of S pixels, over(c,S,t) adds things on top.
+function Gold(cv,make,over){
+ const c=cv.getContext('2d'),l=INK.layer();let S=0,t=0,run=0;
+ const draw=()=>{if(!S||!run)return;c.clearRect(0,0,S,S);l.to(over?part(t,0,.62):t);c.drawImage(l.cv,0,0);INK.light(c,S,S,shift,over?.4:1);over?.(c,S,part(t,.6,1))};
+ const size=()=>{const s=Math.round(cv.clientWidth*Math.min(devicePixelRatio,2)*1.15);if(s&&s!==S){S=cv.width=cv.height=s;if(run){l.on(S,S,make(S));draw()}}};
+ new ResizeObserver(size).observe(cv);size();
+ return{cv,draw,play(ms){const me=++run;if(S)l.on(S,S,make(S));t=0;tween(ms,v=>{if(me!==run)return;t=v;draw()})}}
 }
-if(open){fit();const room=new ResizeObserver(fit);room.observe(box);room.observe(lead)}
-function paintOpen(){
- const p=through(open);
- box.dataset.p=part(p,0,.55);box.style.opacity=1-part(p,.36,.52);box.style.visibility=p>.52?'hidden':'visible';
- const g=soft(part(p,.2,.6)),e=34*(1-g);
- street.style.opacity=part(p,.18,.3);street.style.clipPath=`inset(${e}% ${e}% ${e}% ${e}% round ${48*(1-g)}px)`;
- street.firstElementChild.lastElementChild.style.transform=`scale(${1.25-.25*g})`;
- lead.style.opacity=1-part(p,.02,.15);lead.style.visibility=p>.15?'hidden':'visible';
- const t=part(p,.64,.8);inside.style.opacity=t;inside.style.transform=`translateY(${(1-soft(t))*50}px)`;
-}
-function paintPour(p){
- brew.dataset.p=p;if(brew.classList.contains('ready'))return;
- const tilt=soft(part(p,.08,.34))-soft(part(p,.74,.92)),a=-40*tilt*Math.PI/180;
- pot.setAttribute('transform',`translate(560 215) rotate(${-40*tilt})`);
- const tx=560-172*Math.cos(a)+58*Math.sin(a),ty=215-172*Math.sin(a)-58*Math.cos(a);
- const fill=soft(part(p,.36,.7)),top=547-5*fill,on=part(p,.31,.36),off=part(p,.7,.75);
- const y1=ty+(top-ty)*off,y2=ty+(top-ty)*on;
- stream.setAttribute('d',`M${tx} ${y1}Q${tx-16} ${y1+14} ${tx-18} ${Math.max(y1+16,y2)}`);
- stream.style.opacity=on>0&&off<1?1:0;
- coffee.setAttribute('cy',top);coffee.setAttribute('rx',22+17*fill);coffee.setAttribute('ry',6+8*fill);coffee.style.opacity=fill>0?1:0;
- steam.style.opacity=part(p,.6,.8);
-}
+if(open)home=(()=>{
+ const front=$('.front'),box=$('.scene'),lead=$('.lead'),label=$('.label'),mean=$('.mean'),seal=$('.seal',mean),signs=$$('.signs span');
+ const lane=$('.lane'),street=$('.street'),photo=$('img',street),laneB=$$('.beat',lane);
+ const pour=$('.pour'),pourB=$$('.beat',pour),brew=$('.brew'),pot=$('#pot'),stream=$('#stream'),coffee=$('#coffee'),steam=$('.steam'),cup=$('#cup');
+ const award=$('.award'),lit=$$('.award h2 span'),yours=$('.yours'),plate=$('.plate');
+ // What this visitor wrote, kept on their own device only
+ const KEY='athr-trace';let mine=null;try{const m=JSON.parse(localStorage.getItem(KEY));if(m.w>0&&m.l.length&&m.l.flat().every(Number.isFinite))mine=m}catch{}
+ const ringA=Gold($('canvas',seal),INK.ring),handA=Gold(seal.appendChild(document.createElement('canvas')),S=>mine?INK.fit(mine,S):[]);
+ const sealB=$('.seal',yours),ringB=Gold($('canvas',sealB),INK.ring),handB=Gold(sealB.appendChild(document.createElement('canvas')),S=>mine?INK.fit(mine,S):[]);
+ const dish=Gold(plate,S=>[...INK.rim(S),...INK.noodles(S)],INK.topping);handA.cv.className=handB.cv.className='hand';
+ const gold=[ringA,handA,ringB,handB,dish];
+ function show(){for(const e of [mean,yours]){e.classList.toggle('mine',!!mine);$('.was',e).hidden=!!mine;$('.now',e).hidden=$('[data-forget]',e).hidden=!mine;const b=$('[data-write]',e);b.dataset.first??=b.textContent;b.textContent=mine?b.dataset.again:b.dataset.first;b.classList.toggle('soft',!!mine)}}
+ show();
+ // "Remove it" forgets what was written, so the page is as it was before
+ for(const b of $$('[data-forget]'))b.addEventListener('click',()=>{mine=null;try{localStorage.removeItem(KEY)}catch{}show();for(const g of [handA,handB])g.play(1);$('[data-write]',b.parentElement).focus()});
+ // The ring starts together with the 3D logo, or by itself if that one takes too long
+ let begun=false;const begin=()=>{if(!begun){begun=true;ringA.play(1500)}};if(still)begin();else box.addEventListener('arrive',begin);
+ // The words come first. The 3D file is big, so it starts when the page has been on the screen once.
+ const shown=new Promise(go=>window.PerformanceObserver?.supportedEntryTypes?.includes('paint')?new PerformanceObserver(go).observe({type:'paint',buffered:true}):requestAnimationFrame(()=>setTimeout(go,60)));
+ shown.then(()=>{document.body.append(Object.assign(document.createElement('script'),{src:W.base+'hero3d.js'}));setTimeout(()=>window.logo3d||document.documentElement.classList.add('slow'),500);setTimeout(begin,900)});
+ // Paint the others when the visitor gets to them
+ const once=(el,f)=>{const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();f()}},{threshold:.35});o.observe(el)};
+ once(plate,()=>{dish.play(2800);plate.closest('.card').classList.add('cook')});once(sealB,()=>{ringB.play(1300);setTimeout(()=>handB.play(1300),still?0:900)});
+
+ // The logo gets the free space between the label and the headline, on every screen. hero3d.js reads the same numbers.
+ // The ring sits behind the logo first, and later moves to its own place, where the meaning of the name appears inside it.
+ let from={x:0,y:0,k:1};
+ function fit(){
+  const w=box.clientWidth,h=box.clientHeight,wide=innerWidth>820,beside=lead.offsetWidth<innerWidth*.8,top=beside?40:wide?104:label.offsetHeight+9;
+  const room=Math.max(96,h-(beside?(wide?16:80):lead.offsetHeight+14)-top);
+  const far=Math.max(300*h/w,w<700?450:540,272.5*h/room),mid=Math.min(h*(w<700?.4:.365),top+room/2),tall=265.5*h/far;
+  box.dataset.far=far;box.dataset.mid=mid/h;$('.flat').style.cssText=`top:${mid-tall/2}px;height:${tall}px;bottom:auto`;
+  if(!still){const s=seal.offsetWidth;from={x:box.offsetLeft+w/2-seal.offsetLeft-s/2,y:mid-seal.offsetTop-s/2,k:Math.min(w*.96,tall*(w<700?1.12:1.04))/s};ask()}
+ }
+ const step=(beats,p,edges)=>{let n=-1;edges.forEach((e,i)=>{if(p>=e)n=i});beats.forEach((b,i)=>b.classList.toggle('on',i===n));return n};
+ function paintOpen(){
+  const p=through(open),g=soft(part(p,.08,.34)),was=mean.classList.contains('on'),on=p>.3;
+  box.dataset.p=part(p,0,.36);box.style.opacity=1-part(p,.22,.32);front.style.visibility=p>.32?'hidden':'visible';
+  lead.style.opacity=1-part(p,.012,.09);lead.style.visibility=p>.09?'hidden':'visible';
+  seal.style.transform=`translate(${from.x*(1-g)}px,${from.y*(1-g)}px) scale(${from.k+(1-from.k)*g})`;
+  mean.classList.toggle('on',on);if(on&&!was&&mine)handA.play(1300);
+  signs.forEach((s,i)=>s.classList.toggle('lit',p>.42+i*.11));
+ }
+ function paintLane(){
+  const r=lane.getBoundingClientRect(),q=clamp((innerHeight-r.top)/innerHeight,0,1.5),g=soft(part(q,.35,1.45)),e=34*(1-g),p=through(lane);
+  street.style.clipPath=`inset(${e}% ${e}% ${e}% ${e}% round ${48*(1-g)}px)`;photo.style.transform=`scale(${1.3-.22*g-.08*p})`;
+  street.style.setProperty('--dim',part(p,.12,.26));step(laneB,p,[.19,.6]);
+ }
+ function paintPour(p){
+  brew.dataset.p=p;pour.dataset.step=still?'':step(pourB,p,[-1,.25,.5,.75]);if(brew.classList.contains('ready'))return;
+  const tilt=soft(part(p,.18,.32))-soft(part(p,.46,.58)),a=-40*tilt*Math.PI/180;
+  pot.setAttribute('transform',`translate(600 262) rotate(${-40*tilt})`);
+  const tx=600-193*Math.cos(a)+59*Math.sin(a),ty=262-193*Math.sin(a)-59*Math.cos(a);
+  const fill=soft(part(p,.33,.47)),top=547-5*fill,on=part(p,.3,.34),off=part(p,.44,.48),y1=ty+(top-ty)*off,y2=ty+(top-ty)*on;
+  stream.setAttribute('d',`M${tx} ${y1}Q${tx-16} ${y1+14} ${tx-18} ${Math.max(y1+16,y2)}`);stream.style.opacity=on>0&&off<1?1:0;
+  coffee.setAttribute('cy',top);coffee.setAttribute('rx',22+17*fill);coffee.setAttribute('ry',6+8*fill);coffee.style.opacity=fill>0?1:0;
+  steam.style.opacity=part(p,.4,.55);
+ }
+ // "Enough": shake the cup with the button, or by moving it from side to side
+ const said=$('.try [role=status]');
+ function shake(){brew.dispatchEvent(new Event('shake'));cup.classList.remove('rock');void cup.getBoundingClientRect();cup.classList.add('rock');said.textContent=W.shook}
+ $('[data-shake]').addEventListener('click',shake);
+ let tug=null;const drop=()=>{tug=null;brew.dataset.tug=0;brew.classList.remove('held')};
+ brew.addEventListener('pointerdown',e=>{if(pour.dataset.step==='3'){tug={x:e.clientX,last:e.clientX,way:0,turns:0};brew.classList.add('held')}});
+ addEventListener('pointermove',e=>{if(!tug)return;brew.dataset.tug=clamp((e.clientX-tug.x)/110,-1,1);const d=e.clientX-tug.last;if(Math.abs(d)>14){const way=Math.sign(d);if(tug.way&&way!==tug.way)tug.turns++;tug.way=way;tug.last=e.clientX;if(tug.turns===2){drop();shake()}}});
+ for(const n of ['pointerup','pointercancel'])addEventListener(n,drop);
+ // With the Tab key you can reach a button in a step that is not showing yet: go to that step
+ pour.addEventListener('focusin',e=>{if(!still&&pour.dataset.step!=='3'&&e.target.closest('.beat'))scrollTo(0,pour.offsetTop+(pour.offsetHeight-innerHeight)*.88)});
+ mean.addEventListener('focusin',()=>{if(!still&&!mean.classList.contains('on'))scrollTo(0,(open.offsetHeight-innerHeight)*.8)});
+
+ // The full-screen sheet where a visitor writes in gold
+ const pad=$('.pad'),asks=$$('[data-write]');
+ if(!pad.showModal)asks.forEach(b=>b.hidden=true);else{
+  const cv=$('canvas',pad),c=cv.getContext('2d'),base=INK.layer(),done=$('[data-done]',pad),wipe=$('[data-clear]',pad);let k,nib,lines=[],cur=null,due=false;
+  const redraw=()=>{due=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(base.cv,0,0);INK.light(c,cv.width,cv.height,.3)},later=()=>{if(!due){due=true;requestAnimationFrame(redraw)}};
+  const ink=to=>{if(to>cur.at){INK.paint(base.c,INK.NIB,INK.hand(cur.pts,nib),Math.max(0,cur.at-1),to);cur.at=to;later()}};
+  // also after the phone was turned: the strokes are drawn again on a sheet of the new size
+  function sheet(){k=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*k;cv.height=cv.clientHeight*k;base.on(cv.width,cv.height,[]);base.c.scale(k,k);for(const p of lines)INK.paint(base.c,INK.NIB,INK.hand(p,nib),0,p.length*INK.STEP-1);redraw()}
+  function clean(){lines=[];cur=null;sheet();done.disabled=true;wipe.hidden=true;pad.classList.remove('wrote')}
+  function begin(){pad.showModal();nib=clamp(Math.min(cv.clientWidth,cv.clientHeight)*.045,16,30);clean()}
+  addEventListener('resize',()=>{if(pad.open){cur=null;sheet()}});
+  asks.forEach(b=>b.addEventListener('click',begin));wipe.addEventListener('click',clean);$('[data-close]',pad).addEventListener('click',()=>pad.close());
+  cv.addEventListener('pointerdown',e=>{if(cur||e.button)return;cv.setPointerCapture(e.pointerId);cur={id:e.pointerId,pts:[[e.clientX,e.clientY]],at:0};pad.classList.add('wrote')});
+  cv.addEventListener('pointermove',e=>{if(!cur||cur.id!==e.pointerId)return;const all=e.getCoalescedEvents?.()??[];for(const q of all.length?all:[e]){const l=cur.pts.at(-1);if(Math.hypot(q.clientX-l[0],q.clientY-l[1])>=3)cur.pts.push([q.clientX,q.clientY])}ink((cur.pts.length-1)*INK.STEP-1)});
+  const lift=e=>{if(!cur||cur.id!==e.pointerId)return;const p=cur.pts;if(p.length<2)p.push([p[0][0]+nib*.42,p[0][1]+nib*.5]);ink(p.length*INK.STEP-1);lines.push(p);cur=null;done.disabled=false;wipe.hidden=false};
+  cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
+  // Some phones ignore a quick tap right after a stroke, so these buttons react to the finger itself
+  for(const b of $$('button',pad))b.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(document.elementFromPoint(t.clientX,t.clientY)===b){e.preventDefault();b.click()}});
+  done.addEventListener('click',()=>{mine={w:Math.round(nib),l:lines.map(p=>p.flat().map(Math.round))};try{localStorage.setItem(KEY,JSON.stringify(mine))}catch{}pad.close();show();for(const g of [handA,handB])g.play(1500)});
+ }
+ fit();const room=new ResizeObserver(fit);for(const e of [box,lead,seal,$('.more',mean)])room.observe(e);
+ return{paint(){
+  shift=.12+scrollY/innerHeight*.16;for(const g of gold)if(near(g.cv))g.draw();if(still)return;
+  if(scrollY<open.offsetHeight)paintOpen();if(near(lane))paintLane();if(near(pour))paintPour(through(pour));
+  const a=award.getBoundingClientRect(),q=clamp((innerHeight*.85-a.top)/(innerHeight*.75));lit.forEach((s,i)=>s.classList.toggle('lit',q>(i+.6)/(lit.length+.4)));
+ },rest(){paintPour(.42);steam.style.opacity=1;lit.forEach(s=>s.classList.add('lit'))}}
+})();
 // Menu page: which part you are in, which dish has the gold icon, and photos that open up as they arrive
 const rows=$$('.list li'),parts=$$('.chapter'),seg=$('.seg'),pills=$$('.pills img'),ghost=$('.ghost');
 function paintSpy(){
@@ -315,22 +483,17 @@ function paintMenu(){
  for(const c of parts){const card=$('.card',c),b=c.getBoundingClientRect(),k=1-soft(clamp((innerHeight-b.top)/(innerHeight*(small?.4:.75))));
   card.lastElementChild.style.opacity=!small&&k>.02?0:1;card.style.clipPath=!small&&k>0?`inset(${k*22}% ${k*26}% round 40px)`:'none';$('img',card).style.transform=`translateY(${-12*clamp((innerHeight-b.top)/(innerHeight+b.height))}%) scale(${1+k*.25})`}
 }
-let queued=false;
+
 function paint(){queued=false;
  nav.classList.toggle('up',scrollY>30);
- if(rows.length)paintSpy();if(still)return;
- if(open){
-  if(scrollY<open.offsetHeight)paintOpen();
-  const r=pour.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)paintPour(through(pour));
-  const a=$('.award').getBoundingClientRect(),q=clamp((innerHeight*.85-a.top)/(innerHeight*.75));
-  lit.forEach((s,i)=>s.classList.toggle('lit',q>(i+.6)/(lit.length+.4)));
- }else paintMenu();
+ if(rows.length)paintSpy();home?.paint();if(still)return;if(rows.length)paintMenu();
  for(const e of slow)e.firstElementChild.style.transform=`translateY(${-7+7*drift(e)}%)`;
- for(const e of slide)e.style.transform=`translateX(${drift(e.parentElement)*e.dataset.slide}vw)`;
 }
-const ask=()=>{if(!queued){queued=true;requestAnimationFrame(paint)}};
+function ask(){if(!queued){queued=true;requestAnimationFrame(paint)}}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
-if(still&&open){paintPour(.7);steam.style.opacity=1;inside.style.display='none';lit.forEach(s=>s.classList.add('lit'))}
+// iPhones show the pressed look of a button only when the page listens for touches
+addEventListener('touchstart',()=>{},{passive:true});
+if(still)home?.rest();
 // Opened at a section, like index.html#visit: go there before anything is shown
 const spot=location.hash&&document.getElementById(location.hash.slice(1));if(spot)spot.scrollIntoView();
 paint();
@@ -367,5 +530,4 @@ function status(){
 }
 if($('.status')){status();setInterval(status,30000)}
 </script>
-
 </body></html>
